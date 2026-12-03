@@ -1,125 +1,197 @@
 # Installation and Recovery Guide
 
-## Invisible Pen Pointer: SP8 and Beyond
+## Invisible Pen Pointer
 
-This document describes the intended installation, verification and recovery process for the Invisible Pen Pointer Mutter patch.
+A Mutter patch that hides the on-screen cursor when using an active pen, while preserving normal mouse and touchpad pointer behaviour.
 
-**Important:** The current patch has been tested on Fedora Workstation 45, GNOME/Mutter 51.1, running on a Surface Pro 8 with a Surface Slim Pen 2.
+> [!CAUTION]
+> **STOP! READ BEFORE INSTALLING**
+>
+> This package replaces parts of Mutter, the core GNOME window and compositing manager. An incorrect installation can make your graphical desktop unusable.
+>
+> **Before proceeding:**
+>
+> 1. Download and keep the original Fedora rollback RPM packages included in this release.
+> 2. Verify the SHA256 checksums of both the modified and original packages.
+> 3. Make sure you know how to switch to a text console using `Ctrl + Alt + F3`.
+> 4. Read the complete installation and recovery instructions before running any installation commands.
+>
+> **Do not skip the recovery preparation.**
 
-Other distributions, Mutter versions and Surface devices have not yet been verified.
+## 1. Compatibility
 
-Do not assume that a patch which applies successfully will necessarily behave correctly on another system.
+**Tested configuration:**
 
----
+- Fedora Workstation 45
+- GNOME / Mutter 51.1
+- Wayland
+- Microsoft Surface Pro 8
+- Surface Slim Pen 2
 
-## 1. Before installation
+The prebuilt RPM packages in this release are specifically for Fedora 45, x86_64.
 
-Always identify the target system before making changes.
+Other distributions, Fedora releases, Mutter versions, Surface devices and pens have not been verified.
 
-Check:
+**Do not install these packages on another distribution or Fedora release.**
 
-- Linux distribution and release.
-- Installed GNOME and Mutter versions.
-- Display protocol (Wayland or X11).
-- Device model and pen model.
-- Whether Mutter is installed through RPM, DEB, Flatpak or another packaging system.
+## 2. Release contents
 
-The patch modifies Mutter itself. It is not a kernel module or a standalone application.
+This release contains:
 
-**Never install an RPM built for a different distribution or release.**
+| File | Purpose |
+|---|---|
+| `mutter-51.1-5.fc45.x86_64.rpm` | Modified Mutter |
+| `mutter-common-51.1-5.fc45.noarch.rpm` | Modified common files |
+| `SHA256SUMS` | Checksums for modified packages |
+| `mutter-51.1-1.fc45.x86_64.rpm` | Original Fedora Mutter package |
+| `mutter-common-51.1-1.fc45.noarch.rpm` | Original Fedora common package |
+| `SHA256SUMS-ROLLBACK` | Checksums for original packages |
 
-## 2. Compatibility verification
+The modified RPM packages are locally built and **unsigned**. The original Fedora rollback packages are signed.
 
-The current patch targets Mutter 51.1.
+SHA256 checksums help detect file corruption or unexpected changes. They do not independently establish the identity of the publisher.
 
-Before attempting to apply it:
+Only install the modified packages if you trust their source.
 
-1. Obtain the matching Mutter source code.
-2. Keep an untouched copy of the source tree.
-3. Test patch application using a dry run.
-4. Review all four modified source files.
-5. Build the patched Mutter packages.
-6. Verify that the build completes successfully.
+## 3. Before installation
 
-A successful dry run only confirms that the patch applies to the source tree. It does not guarantee a successful build or correct runtime behaviour.
+Make sure that:
 
-## 3. Build and packaging
+- You are running Fedora Workstation 45.
+- Your system uses x86_64.
+- The installed Mutter packages are version `51.1-1.fc45`.
+- Your session uses Wayland.
+- You have downloaded all release files into the same directory.
+- You have access to a text console (TTY) if the graphical desktop fails.
+- You have a way to restore the original packages.
 
-The patch should be applied and built using the target distribution's supported packaging process whenever possible.
+Check your system:
 
-For Fedora, the tested implementation was packaged as:
+```bash
+cat /etc/fedora-release
+uname -m
+echo "$XDG_SESSION_TYPE"
+rpm -q mutter mutter-common
+```
 
-- `mutter-51.1-5.fc45.x86_64`
-- `mutter-common-51.1-5.fc45.noarch`
+The expected results are Fedora 45, `x86_64`, `wayland`, and Mutter packages at `51.1-1.fc45`.
 
-These packages were built locally from patched Mutter 51.1 sources.
+**Do not proceed if your installed package versions differ.**
 
-Do not distribute these Fedora 45 RPM packages as universal installation files.
+## 4. Verify the downloaded files
 
-A separate build should be produced and tested for each supported distribution and release.
+Open a terminal in the directory containing the downloaded release files.
 
-## 4. Pre-installation safety checklist
+Verify the modified packages:
 
-Before installing a modified Mutter package:
+```bash
+sha256sum -c SHA256SUMS
+```
 
-- Confirm that the original distribution packages can be restored.
-- Record the currently installed Mutter package versions.
-- Keep the original package files or ensure that the distribution repositories are accessible.
-- Keep a working terminal or TTY recovery route available.
-- Ensure that the system can be restarted and accessed without the graphical desktop.
-- Never remove the original distribution packages as a preparation step.
+Verify the original rollback packages:
 
-Do not proceed if a reliable recovery path is unavailable.
+```bash
+sha256sum -c SHA256SUMS-ROLLBACK
+```
 
-## 5. Recovery procedure
+Every listed file must report `OK`.
 
-If the modified Mutter package causes problems:
+Also verify the Fedora signatures on the original rollback packages:
+
+```bash
+rpm -K mutter-51.1-1.fc45.x86_64.rpm \
+mutter-common-51.1-1.fc45.noarch.rpm
+```
+
+Both packages must report successful checksum and signature verification.
+
+Do not continue if a verification fails.
+
+## 5. Install the modified packages
+
+Keep the original rollback packages in a safe location.
+
+Run:
+
+```bash
+sudo dnf install ./mutter-51.1-5.fc45.x86_64.rpm \
+./mutter-common-51.1-5.fc45.noarch.rpm
+```
+
+Read the proposed DNF transaction carefully before confirming.
+
+The expected transaction upgrades only:
+
+- `mutter`
+- `mutter-common`
+
+If DNF proposes removing unrelated packages, changing other critical components, or performing unexpected operations, cancel the transaction.
+
+After successful installation, reboot:
+
+```bash
+sudo reboot
+```
+
+## 6. Verify the result
+
+After logging back in, test:
+
+- The active pen still writes and interacts normally.
+- The pen cursor is invisible.
+- The mouse pointer remains visible and works normally.
+- The touchpad pointer remains visible and works normally.
+- Pen input works in more than one application.
+- The desktop remains stable.
+
+Also test suspend and resume if possible.
+
+If anything important stops working, restore the original packages.
+
+## 7. Recovery
+
+If the graphical desktop becomes unusable:
 
 1. Switch to a text console using `Ctrl + Alt + F3`.
-2. Log in using your normal account.
-3. Ensure that the system has access to the appropriate package repositories or previously saved original packages.
-4. Restore the distribution's original Mutter packages using its package manager.
-5. Reboot and verify that the graphical session works again.
+2. Log in with your normal account.
+3. Navigate to the directory containing the original rollback RPM files.
+4. Restore the original packages:
 
-For Fedora, package restoration may be performed using DNF to synchronize the installed Mutter packages with the distribution repositories.
+```bash
+sudo rpm -Uvh --oldpackage --replacepkgs \
+./mutter-51.1-1.fc45.x86_64.rpm \
+./mutter-common-51.1-1.fc45.noarch.rpm
+```
 
-The exact recovery command must be confirmed against the installed package versions and available repository versions before execution.
+5. Reboot:
 
-**Do not blindly downgrade packages or remove dependencies.**
+```bash
+sudo reboot
+```
 
-If recovery through the package manager is unavailable, use the distribution's documented recovery procedure or a previously saved known-good package set.
+This recovery procedure was successfully tested on the project maintainer's Fedora 45 system.
 
-## 6. Post-installation verification
+It restores the original Fedora 45 Mutter packages included in this release. It is not a universal recovery procedure for other Fedora versions or distributions.
 
-After installation and reboot, verify:
+## 8. Known limitations
 
-- Pen input works normally.
-- The visible pen cursor is hidden.
-- Mouse pointer behaviour is unchanged.
-- Touchpad pointer behaviour is unchanged.
-- GNOME applications remain functional.
-- The system can suspend, resume and restart normally.
+The patch currently targets Mutter 51.1.
 
-Test more than one application before considering the installation successful.
+The following have not yet been verified:
 
-## 7. Known limitations
+- Other Mutter versions.
+- Other Fedora releases.
+- Other Linux distributions.
+- Other Surface models.
+- Other active pens.
+- Different GNOME Wayland configurations.
 
-The current implementation has been verified on one hardware and software configuration.
+A patch applying successfully does not guarantee correct runtime behaviour.
 
-The following remain to be investigated:
+## 9. Project philosophy
 
-- Compatibility with other Mutter versions.
-- Compatibility with other Surface models.
-- Compatibility with other active pens.
-- Behaviour on other Linux distributions.
-- Possible differences between GNOME Wayland configurations.
-
-## 8. Project philosophy
-
-The goal is to make pen interaction on Linux more natural without sacrificing normal mouse and touchpad operation.
+The goal is to make active pen interaction on Linux more natural without sacrificing normal mouse and touchpad operation.
 
 Safety and reversibility are essential.
-
-Every supported configuration should have a documented installation method and a tested recovery procedure.
 
 **Never sacrifice a working desktop just to hide a pointer.**
