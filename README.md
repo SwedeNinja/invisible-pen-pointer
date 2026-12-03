@@ -61,6 +61,15 @@ The guide describes the build and installation process, compatibility checks, an
 
 No installation should be attempted without checking the target Mutter version and distribution packaging first.
 
+## Latest release
+
+The first public release is available here:
+
+[Invisible Pen Pointer v0.1.0](https://github.com/SwedeNinja/invisible-pen-pointer/releases/tag/v0.1.0)
+
+The release includes the patched Mutter RPM packages for Fedora 45,
+the original Fedora packages for rollback, and SHA256 checksum files.
+
 ## Related work
 
 A related Linux-Surface discussion concerns pen cursor behaviour under KDE/KWin:
@@ -94,3 +103,11 @@ the GNU General Public License, version 2 or any later version
 of the modified Mutter source files.
 
 See [LICENSE](LICENSE) for the full license text.
+
+## Search keywords
+
+Surface Pro 8, Surface Pro Linux, Surface Slim Pen 2,
+Surface Slim Pen 2 cursor fix, Surface Pen cursor fix,
+invisible pen cursor, hide pen cursor,
+GNOME pen cursor, GNOME Wayland tablet, Mutter patch,
+Fedora Surface, Linux Surface pen.
