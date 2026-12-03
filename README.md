@@ -55,9 +55,9 @@ Other Mutter versions have not yet been tested. The underlying code paths may ex
 
 ## Installation and recovery
 
-Installation and recovery instructions are being prepared separately.
+Installation and recovery guidance is available in [INSTALL.md](INSTALL.md).
 
-The goal is to provide a safe, reversible installation procedure, including a way to restore the distribution's original Mutter packages if the modified compositor causes problems.
+The guide describes the build and installation process, compatibility checks, and recovery considerations. It is currently intended as guidance rather than a fully validated, general-purpose installation procedure.
 
 No installation should be attempted without checking the target Mutter version and distribution packaging first.
 
@@ -65,7 +65,7 @@ No installation should be attempted without checking the target Mutter version a
 
 A related Linux-Surface discussion concerns pen cursor behaviour under KDE/KWin:
 
-https://github.com/linux-surface/linux-surface/issues/2250
+[Linux-Surface issue #2250](https://github.com/linux-surface/linux-surface/issues/2250)
 
 This project addresses GNOME Mutter rather than KDE/KWin.
 
