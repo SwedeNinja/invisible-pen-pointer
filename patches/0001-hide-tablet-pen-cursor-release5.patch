@@ -1,0 +1,96 @@
+--- a/clutter/clutter/clutter-actor.c
++++ b/clutter/clutter/clutter-actor.c
+@@ -5708,6 +5708,9 @@
+   if (clutter_sprite_get_role (sprite) == CLUTTER_SPRITE_ROLE_TOUCHPOINT)
+     return NULL;
+ 
++  if (clutter_sprite_get_role (sprite) == CLUTTER_SPRITE_ROLE_TABLET)
++    return clutter_backend_get_cursor (backend, CLUTTER_CURSOR_NONE);
++
+   if (priv->cursor_type == CLUTTER_CURSOR_INHERIT)
+     {
+       if (priv->parent)
+--- a/src/wayland/meta-wayland-tablet-tool.c
++++ b/src/wayland/meta-wayland-tablet-tool.c
+@@ -136,46 +136,12 @@
+ {
+   MetaBackend *backend = backend_from_tool (tool);
+   ClutterBackend *clutter_backend = meta_backend_get_clutter_backend (backend);
+-  g_autoptr (ClutterCursor) cursor = NULL;
+ 
+   if (!tool->current_tablet || tool->current_tablet->sprite != sprite)
+     return NULL;
+ 
+-  if (tool->focus_surface)
+-    {
+-      switch (tool->cursor_source)
+-        {
+-        case CURSOR_SOURCE_SURFACE:
+-          if (tool->cursor_surface)
+-            {
+-              MetaWaylandCursorSurface *cursor_surface =
+-                META_WAYLAND_CURSOR_SURFACE (tool->cursor_surface->role);
+-
+-              g_set_object (&cursor,
+-                            meta_wayland_cursor_surface_get_cursor (cursor_surface));
+-            }
+-          else
+-            {
+-              cursor = clutter_backend_get_cursor (clutter_backend,
+-                                                   CLUTTER_CURSOR_NONE);
+-            }
+-          break;
+-        case CURSOR_SOURCE_SHAPE:
+-          cursor = clutter_backend_get_cursor (clutter_backend,
+-                                               tool->cursor_shape);
+-          break;
+-        case CURSOR_SOURCE_UNSET:
+-          cursor = NULL;
+-          break;
+-        }
+-    }
+-  else if (tool->current)
+-    {
+-      cursor = clutter_backend_get_cursor (clutter_backend,
+-                                           CLUTTER_CURSOR_DEFAULT);
+-    }
+-
+-  return g_steal_pointer (&cursor);
++  return clutter_backend_get_cursor (clutter_backend,
++                                     CLUTTER_CURSOR_NONE);
+ }
+ 
+ static void
+--- a/src/backends/meta-sprite.c
++++ b/src/backends/meta-sprite.c
+@@ -120,6 +120,10 @@
+                                        pointer_visible ? cursor : NULL);
+       meta_cursor_tracker_set_current_cursor (cursor_tracker, cursor);
+     }
++  else if (clutter_sprite_get_role (sprite) == CLUTTER_SPRITE_ROLE_TABLET)
++    {
++      meta_cursor_renderer_set_cursor (cursor_renderer, NULL);
++    }
+   else
+     {
+       meta_cursor_renderer_set_cursor (cursor_renderer, cursor);
+--- a/src/wayland/meta-wayland-seat.c
++++ b/src/wayland/meta-wayland-seat.c
+@@ -739,7 +739,16 @@
+   if (role == CLUTTER_SPRITE_ROLE_POINTER)
+     return meta_wayland_pointer_get_cursor (seat->pointer);
+   else if (role == CLUTTER_SPRITE_ROLE_TABLET)
+-    return meta_wayland_tablet_seat_get_cursor (seat->tablet_seat, sprite);
++    {
++      MetaContext *context =
++        meta_wayland_compositor_get_context (seat->compositor);
++      MetaBackend *backend = meta_context_get_backend (context);
++      ClutterBackend *clutter_backend =
++        meta_backend_get_clutter_backend (backend);
++
++      return clutter_backend_get_cursor (clutter_backend,
++                                         CLUTTER_CURSOR_NONE);
++    }
+   else
+     return NULL;
+ }
